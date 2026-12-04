@@ -1,7 +1,6 @@
 import { RequireAuth } from '@/src/features/auth/guards';
 import { Tabs } from 'expo-router';
 import { BlurView } from 'expo-blur';
-
 import {
   Handbag,
   Heart,
@@ -19,7 +18,7 @@ function renderLabel(title: string, focused: boolean) {
       style={{
         fontSize: 11,
         fontFamily: focused ? 'ManropeBold' : 'Manrope',
-        color: focused ? '#8E6CEF' : '#170F2B',
+        color: focused ? Colors.softPurple : Colors.blackMain,
         marginTop: 2,
       }}
     >
@@ -32,62 +31,34 @@ function BasketTabIcon({ focused }: { focused: boolean }) {
   const itemsCount = useBasketStore((state) => state.items.length);
 
   return (
-    <View
-      style={
-        {
-          position: 'absolute',
-          top: -40,
-          backgroundColor: 'rgba(255, 255, 255, 0.1)',
-          borderRadius: 32,
-          width: 62,
-          height: 62,
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderWidth: 1,
-          borderColor: 'rgba(255, 255, 255, 0.5)',
-          shadowColor: '#48238F',
-          shadowOffset: { width: 0, height: 4 },
-          shadowOpacity: 0.18,
-          shadowRadius: 10,
-          elevation: 6,
-          boxShadow: '0px 4px 12px 0px rgba(72, 35, 143, 0.18)',
-        } as any
-      }
-    >
-      <Handbag
-        size={28}
-        color={focused ? '#8E6CEF' : '#170F2B'}
-        weight={focused ? 'regular' : 'thin'}
-        style={{
-          backgroundColor: 'rgba(255, 255, 255, 0.1)',
-        }}
-      />
+    <View style={styles.basketOuterShadow}>
+      {/* Separate inner view with overflow: hidden so the BlurView is clipped to a circle */}
+      <View style={styles.basketCircleClip}>
+        <BlurView
+          tint='light'
+          intensity={90}
+          experimentalBlurMethod='dimezisBlurView'
+          style={[
+            StyleSheet.absoluteFill,
+            { backgroundColor: 'rgba(255, 255, 255, 0.78)' },
+            Platform.OS === 'web'
+              ? ({
+                  backdropFilter: 'blur(24px)',
+                  WebkitBackdropFilter: 'blur(24px)',
+                } as any)
+              : {},
+          ]}
+        />
+        <Handbag
+          size={32}
+          color={focused ? Colors.softPurple : Colors.blackMain}
+          weight={focused ? 'regular' : 'thin'}
+        />
+      </View>
+
       {itemsCount > 0 && (
-        <View
-          style={{
-            position: 'absolute',
-            top: 10,
-            right: 10,
-            backgroundColor: '#6831D0',
-            borderRadius: 10,
-            minWidth: 20,
-            height: 20,
-            paddingHorizontal: 4,
-            alignItems: 'center',
-            justifyContent: 'center',
-            borderWidth: 1.5,
-            borderColor: '#FFFFFF',
-          }}
-        >
-          <Text
-            style={{
-              color: '#FFFFFF',
-              fontSize: 11,
-              fontFamily: 'ManropeBold',
-              fontWeight: 'bold',
-              textAlign: 'center',
-            }}
-          >
+        <View style={styles.badge}>
+          <Text style={styles.badgeText}>
             {itemsCount > 9 ? '9+' : itemsCount}
           </Text>
         </View>
@@ -101,21 +72,47 @@ export default function TabLayout() {
     <RequireAuth to='/auth/login'>
       <Tabs
         screenOptions={{
-          tabBarActiveTintColor: '#AC94E8',
+          tabBarActiveTintColor: '#8E6CEF',
+          tabBarInactiveTintColor: '#170F2B',
           headerShown: false,
           headerShadowVisible: false,
-          tabBarLabelStyle: {
-            fontSize: 12,
-            fontFamily: 'Manrope',
-          },
+          tabBarBackground: () => (
+            <View style={styles.tabBarBlurWrapper}>
+              <BlurView
+                tint='light'
+                intensity={Platform.OS === 'android' ? 85 : 90}
+                experimentalBlurMethod='dimezisBlurView'
+                style={[
+                  StyleSheet.absoluteFill,
+                  {
+                    // High-opacity white tint creates the milky frost from your screenshot
+                    backgroundColor: 'rgba(255, 255, 255, 0.4)',
+                  },
+                  Platform.OS === 'web'
+                    ? ({
+                        backdropFilter: 'blur(24px)',
+                        WebkitBackdropFilter: 'blur(24px)',
+                      } as any)
+                    : {},
+                ]}
+              />
+            </View>
+          ),
           tabBarStyle: {
+            position: 'absolute',
+            bottom: Platform.OS === 'ios' ? 24 : 20,
+            left: 14,
+            right: 14,
+            height: 72,
             borderTopWidth: 0,
-            shadowColor: '#00000040',
-            shadowOpacity: 0.6,
-            shadowRadius: 15,
-            elevation: 10,
-            borderTopLeftRadius: 5,
-            borderTopRightRadius: 5,
+            backgroundColor: 'transparent',
+            // Keep elevation 0 on Android so it doesn't render a gray rectangle behind transparent blur
+            elevation: 0,
+            shadowColor: '#48238F',
+            shadowOffset: { width: 0, height: 6 },
+            shadowOpacity: 0.12,
+            paddingBottom: Platform.OS === 'ios' ? 8 : 10,
+            paddingTop: 10,
           },
         }}
       >
@@ -127,7 +124,7 @@ export default function TabLayout() {
             tabBarIcon: ({ focused }) => (
               <House
                 color={focused ? '#8E6CEF' : '#170F2B'}
-                size={32}
+                size={28}
                 weight={focused ? 'regular' : 'thin'}
               />
             ),
@@ -136,12 +133,12 @@ export default function TabLayout() {
         <Tabs.Screen
           name='search'
           options={{
-            title: 'Пошук',
-            tabBarLabel: ({ focused }) => renderLabel('Пошук', focused),
+            title: 'Каталог',
+            tabBarLabel: ({ focused }) => renderLabel('Каталог', focused),
             tabBarIcon: ({ focused }) => (
               <MagnifyingGlass
                 color={focused ? '#8E6CEF' : '#170F2B'}
-                size={32}
+                size={28}
                 weight={focused ? 'regular' : 'thin'}
               />
             ),
@@ -151,158 +148,93 @@ export default function TabLayout() {
           name='basket'
           options={{
             tabBarLabel: () => null,
+            tabBarIcon: ({ focused }) => <BasketTabIcon focused={focused} />,
+          }}
+        />
+        <Tabs.Screen
+          name='favorite'
+          options={{
+            title: 'Обрані',
+            tabBarLabel: ({ focused }) => renderLabel('Обрані', focused),
             tabBarIcon: ({ focused }) => (
-              <View
-                style={{
-                  position: 'absolute',
-                  top: -30,
-                  backgroundColor: '#fff',
-                  borderRadius: 35,
-                  width: 60,
-                  height: 60,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  shadowColor: '#000000',
-                  shadowOffset: { width: 0, height: 0 },
-                  shadowOpacity: 0.25,
-                  shadowRadius: 4.65,
-                  elevation: 4,
-                }}
-              >
-                <Handbag
-                  size={32}
-                  color={focused ? '#8E6CEF' : '#170F2B'}
-                  weight={focused ? 'regular' : 'thin'}
-                />
-              </View>
+              <Heart
+                color={focused ? '#8E6CEF' : '#170F2B'}
+                size={28}
+                weight={focused ? 'regular' : 'thin'}
+              />
             ),
           }}
         />
-        <Tabs
-          screenOptions={{
-            tabBarActiveTintColor: '#8E6CEF',
-            tabBarInactiveTintColor: '#170F2B',
-            headerShown: false,
-            headerShadowVisible: false,
-            tabBarLabelStyle: {
-              fontSize: 11,
-              fontFamily: 'Manrope',
-            },
-            tabBarBackground: () => (
-              <BlurView
-                tint='light'
-                intensity={Platform.OS === 'android' ? 60 : 80}
-                experimentalBlurMethod='dimezisBlurView'
-                style={[
-                  StyleSheet.absoluteFill,
-                  {
-                    overflow: 'hidden',
-                    backgroundColor:
-                      Platform.OS === 'web'
-                        ? 'rgba(255, 255, 255, 0.65)'
-                        : 'rgba(255, 255, 255, 0)',
-                    borderWidth: 1,
-                    borderColor: 'rgba(255, 255, 255, 0)',
-                  },
-                  Platform.OS === 'web'
-                    ? ({
-                        backdropFilter: 'blur(20px)',
-                        WebkitBackdropFilter: 'blur(20px)',
-                      } as any)
-                    : {},
-                ]}
+        <Tabs.Screen
+          name='profile'
+          options={{
+            title: 'Профіль',
+            tabBarLabel: ({ focused }) => renderLabel('Профіль', focused),
+            tabBarIcon: ({ focused }) => (
+              <User
+                color={focused ? '#8E6CEF' : '#170F2B'}
+                size={28}
+                weight={focused ? 'regular' : 'thin'}
               />
             ),
-            tabBarStyle: {
-              position: 'absolute',
-              bottom: Platform.OS === 'ios' ? 24 : 50,
-              height: 72,
-              borderTopWidth: 0,
-              backgroundColor: 'transparent',
-              elevation: 8,
-              shadowColor: '#48238F',
-              shadowOffset: { width: 0, height: 6 },
-              shadowOpacity: 0.14,
-              shadowRadius: 16,
-              boxShadow:
-                '0px 1px 2px 0px rgba(255, 255, 255, 0.4) inset, 0px 4px 20px 0px rgba(72, 35, 143, 0.14)',
-              paddingBottom: Platform.OS === 'ios' ? 8 : 10,
-              paddingTop: 10,
-            } as any,
           }}
-        >
-          <Tabs.Screen
-            name='index'
-            options={{
-              title: 'Головна',
-              tabBarLabel: ({ focused }) => renderLabel('Головна', focused),
-              tabBarIcon: ({ focused }) => (
-                <House
-                  color={focused ? '#8E6CEF' : '#170F2B'}
-                  size={28}
-                  weight={focused ? 'regular' : 'thin'}
-                />
-              ),
-            }}
-          />
-          <Tabs.Screen
-            name='search'
-            options={{
-              title: 'Каталог',
-              tabBarLabel: ({ focused }) => renderLabel('Каталог', focused),
-              tabBarIcon: ({ focused }) => (
-                <MagnifyingGlass
-                  color={focused ? '#8E6CEF' : '#170F2B'}
-                  size={28}
-                  weight={focused ? 'regular' : 'thin'}
-                />
-              ),
-            }}
-          />
-          <Tabs.Screen
-            name='basket'
-            options={{
-              tabBarLabel: () => null,
-              tabBarIcon: ({ focused }) => <BasketTabIcon focused={focused} />,
-            }}
-          />
-
-          <Tabs.Screen
-            name='favorite'
-            options={{
-              title: 'Обрані',
-              tabBarLabel: ({ focused }) => renderLabel('Обрані', focused),
-              tabBarIcon: ({ focused }) => (
-                <Heart
-                  color={focused ? '#8E6CEF' : '#170F2B'}
-                  size={32}
-                  weight={focused ? 'regular' : 'thin'}
-                />
-              ),
-            }}
-          />
-          <Tabs.Screen
-            name='profile'
-            options={{
-              title: 'Профіль',
-              tabBarLabel: ({ focused }) => renderLabel('Профіль', focused),
-              tabBarIcon: ({ focused }) => (
-                <User
-                  color={focused ? '#8E6CEF' : '#170F2B'}
-                  size={32}
-                  weight={focused ? 'regular' : 'thin'}
-                />
-              ),
-            }}
-          />
-          <Tabs.Screen
-            name='category'
-            options={{
-              href: null,
-            }}
-          />
-        </Tabs>
+        />
+        <Tabs.Screen
+          name='category'
+          options={{
+            href: null,
+          }}
+        />
       </Tabs>
     </RequireAuth>
   );
 }
+
+const styles = StyleSheet.create({
+  tabBarBlurWrapper: {
+    ...StyleSheet.absoluteFill,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.85)',
+  },
+  basketOuterShadow: {
+    position: 'absolute',
+    top: -34,
+    width: 66,
+    height: 66,
+    shadowColor: '#48238F',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.16,
+    elevation: 6,
+  },
+  basketCircleClip: {
+    flex: 1,
+    borderRadius: 33,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: 'rgba(255, 255, 255, 0.9)',
+  },
+  badge: {
+    position: 'absolute',
+    top: -2,
+    right: -2,
+    backgroundColor: '#6831D0',
+    borderRadius: 11,
+    minWidth: 22,
+    height: 22,
+    paddingHorizontal: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+  },
+  badgeText: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontFamily: 'ManropeBold',
+    fontWeight: 'bold',
+    textAlign: 'center',
+  },
+});
