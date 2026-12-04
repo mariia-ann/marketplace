@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
+  LayoutChangeEvent,
   Modal,
   StatusBar,
   StyleSheet,
@@ -16,6 +17,7 @@ import {
   FlashMode,
   useCameraPermissions,
 } from 'expo-camera';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import {
   ArrowCounterClockwise,
   Camera,
@@ -27,7 +29,10 @@ import {
 } from 'phosphor-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import CustomButton from './CustomButton';
+import PhotoSearchResultsSheet from './PhotoSearchResultsSheet';
 import Colors from '@/constants/Colors';
+import { calculateCoverCropRegion, Rect, Size } from '@/src/utils/cameraCrop';
+import { dummyProducts } from '@/src/utils/dummy-products';
 
 export interface CameraOverlayProps {
   visible?: boolean;
@@ -42,6 +47,9 @@ export default function CameraOverlay({
 }: CameraOverlayProps) {
   const insets = useSafeAreaInsets();
   const cameraRef = useRef<CameraView>(null);
+  const containerSizeRef = useRef<Size | null>(null);
+  const middleRowOffsetRef = useRef<{ x: number; y: number } | null>(null);
+  const cutoutLayoutRef = useRef<Rect | null>(null);
 
   const [permission, requestPermission] = useCameraPermissions();
   const [facing, setFacing] = useState<CameraType>('back');
@@ -49,6 +57,90 @@ export default function CameraOverlay({
   const [isCapturing, setIsCapturing] = useState(false);
   const [capturedPhoto, setCapturedPhoto] =
     useState<CameraCapturedPicture | null>(null);
+  const [showResults, setShowResults] = useState(false);
+
+  const handleContainerLayout = (event: LayoutChangeEvent) => {
+    const { width, height } = event.nativeEvent.layout;
+    containerSizeRef.current = { width, height };
+  };
+
+  const handleMiddleRowLayout = (event: LayoutChangeEvent) => {
+    const { x, y } = event.nativeEvent.layout;
+    middleRowOffsetRef.current = { x, y };
+  };
+
+  const handleCutoutLayout = (event: LayoutChangeEvent) => {
+    const { x, y, width, height } = event.nativeEvent.layout;
+    cutoutLayoutRef.current = { x, y, width, height };
+  };
+
+  const getPhotoDimensions = (photo: CameraCapturedPicture): Promise<Size> => {
+    if (photo.width > 0 && photo.height > 0) {
+      return Promise.resolve({ width: photo.width, height: photo.height });
+    }
+    return new Promise((resolve, reject) => {
+      Image.getSize(
+        photo.uri,
+        (width, height) => resolve({ width, height }),
+        reject,
+      );
+    });
+  };
+
+  const cropPhotoToCutout = async (
+    photo: CameraCapturedPicture,
+  ): Promise<CameraCapturedPicture> => {
+    const containerSize = containerSizeRef.current;
+    const middleRowOffset = middleRowOffsetRef.current;
+    const cutoutLayout = cutoutLayoutRef.current;
+
+    if (!containerSize || !middleRowOffset || !cutoutLayout) {
+      return photo;
+    }
+
+    const { width: imageWidth, height: imageHeight } =
+      await getPhotoDimensions(photo);
+
+    const cropRegion = calculateCoverCropRegion({
+      imageWidth,
+      imageHeight,
+      containerWidth: containerSize.width,
+      containerHeight: containerSize.height,
+      cutout: {
+        x: middleRowOffset.x + cutoutLayout.x,
+        y: middleRowOffset.y + cutoutLayout.y,
+        width: cutoutLayout.width,
+        height: cutoutLayout.height,
+      },
+    });
+
+    if (!cropRegion) {
+      return photo;
+    }
+
+    const context = ImageManipulator.manipulate(photo.uri);
+    try {
+      context.crop(cropRegion);
+      const renderedImage = await context.renderAsync();
+      try {
+        const result = await renderedImage.saveAsync({
+          compress: 0.85,
+          format: SaveFormat.JPEG,
+        });
+
+        return {
+          ...photo,
+          uri: result.uri,
+          width: result.width,
+          height: result.height,
+        };
+      } finally {
+        renderedImage.release();
+      }
+    } finally {
+      context.release();
+    }
+  };
 
   const toggleFacing = () => {
     setFacing((current) => (current === 'back' ? 'front' : 'back'));
@@ -69,7 +161,8 @@ export default function CameraOverlay({
       });
 
       if (photo) {
-        setCapturedPhoto(photo);
+        const croppedPhoto = await cropPhotoToCutout(photo);
+        setCapturedPhoto(croppedPhoto);
       }
     } catch (error) {
       console.error('Failed to take picture:', error);
@@ -79,6 +172,7 @@ export default function CameraOverlay({
   };
 
   const handleRetake = () => {
+    setShowResults(false);
     setCapturedPhoto(null);
   };
 
@@ -87,14 +181,12 @@ export default function CameraOverlay({
       if (onCapture) {
         onCapture(capturedPhoto);
       }
-      setCapturedPhoto(null);
-      if (onClose) {
-        onClose();
-      }
+      setShowResults(true);
     }
   };
 
   const handleClose = () => {
+    setShowResults(false);
     setCapturedPhoto(null);
     if (onClose) {
       onClose();
@@ -109,21 +201,15 @@ export default function CameraOverlay({
       onRequestClose={handleClose}
       statusBarTranslucent
     >
-      <View style={styles.container}>
+      <View style={styles.container} onLayout={handleContainerLayout}>
         <StatusBar
-          barStyle='light-content'
+          barStyle={showResults ? 'dark-content' : 'light-content'}
           translucent
           backgroundColor='transparent'
         />
 
-        {/* Camera Feed or Captured Photo */}
-        {capturedPhoto ? (
-          <Image
-            source={{ uri: capturedPhoto.uri }}
-            style={StyleSheet.absoluteFill}
-            resizeMode='cover'
-          />
-        ) : permission?.granted ? (
+        {/* Camera Feed */}
+        {!capturedPhoto && permission?.granted ? (
           <CameraView
             ref={cameraRef}
             style={StyleSheet.absoluteFill}
@@ -227,12 +313,19 @@ export default function CameraOverlay({
             </View>
 
             {/* Middle Row containing Left Mask, Clear Cutout, and Right Mask */}
-            <View style={styles.middleRow}>
+            <View style={styles.middleRow} onLayout={handleMiddleRowLayout}>
               {/* 2. Left Mask */}
               <View style={styles.mask} />
 
               {/* 3. The Clear Target Window */}
-              <View style={styles.cutoutWindow}>
+              <View style={styles.cutoutWindow} onLayout={handleCutoutLayout}>
+                {capturedPhoto && (
+                  <Image
+                    source={{ uri: capturedPhoto.uri }}
+                    style={StyleSheet.absoluteFill}
+                    resizeMode='cover'
+                  />
+                )}
                 <View style={[styles.corner, styles.cornerTopLeft]} />
                 <View style={[styles.corner, styles.cornerTopRight]} />
                 <View style={[styles.corner, styles.cornerBottomLeft]} />
@@ -296,6 +389,14 @@ export default function CameraOverlay({
             </View>
           </View>
         )}
+
+        <PhotoSearchResultsSheet
+          visible={showResults}
+          photoUri={capturedPhoto?.uri}
+          products={dummyProducts}
+          onClose={handleClose}
+          onRetake={handleRetake}
+        />
       </View>
     </Modal>
   );
@@ -352,12 +453,11 @@ const styles = StyleSheet.create({
   },
   middleRow: {
     flexDirection: 'row',
-
-    height: 300,
+    height: 310,
   },
   cutoutWindow: {
-    width: 300,
-    borderRadius: 32,
+    width: 310,
+    // borderRadius: 32,
     backgroundColor: 'transparent',
     borderWidth: 1.5,
     borderColor: 'rgba(255, 255, 255, 0.5)',
