@@ -1,19 +1,29 @@
 import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
 
 /** Stable device key; passwords, OTPs, and access tokens are never stored here. */
 const REFRESH_TOKEN_KEY = 'marketplace.refreshToken';
 
-/** Persists the latest refresh token after session creation or token rotation. */
+// SecureStore is unavailable on web, so the browser session keeps its token in memory.
+let webRefreshToken: string | null = null;
+
 export async function saveRefreshToken(token: string) {
+  if (Platform.OS === 'web') {
+    webRefreshToken = token;
+    return;
+  }
   await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, token);
 }
 
-/** Reads the session credential used to restore the app after restart. */
 export async function getRefreshToken() {
+  if (Platform.OS === 'web') return webRefreshToken;
   return SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
 }
 
-/** Removes the device credential on logout or an invalid/expired session. */
 export async function clearRefreshToken() {
+  if (Platform.OS === 'web') {
+    webRefreshToken = null;
+    return;
+  }
   await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY);
 }

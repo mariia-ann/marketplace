@@ -1,5 +1,6 @@
 /** Isolates native secure storage so session persistence can be checked without a device. */
 import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
 import {
   clearRefreshToken,
   getRefreshToken,
@@ -61,4 +62,23 @@ describe('mobile refresh-token storage', () => {
       'Secure storage unavailable',
     );
   });
+});
+
+it('keeps browser refresh tokens in memory until cleared', async () => {
+  const platform = jest.replaceProperty(Platform, 'OS', 'web');
+  jest.clearAllMocks();
+  try {
+    await expect(getRefreshToken()).resolves.toBeNull();
+    await saveRefreshToken('original-refresh');
+    await saveRefreshToken('rotated-refresh');
+    await expect(getRefreshToken()).resolves.toBe('rotated-refresh');
+    await clearRefreshToken();
+    await expect(getRefreshToken()).resolves.toBeNull();
+    expect(SecureStore.setItemAsync).not.toHaveBeenCalled();
+    expect(SecureStore.getItemAsync).not.toHaveBeenCalled();
+    expect(SecureStore.deleteItemAsync).not.toHaveBeenCalled();
+  } finally {
+    await clearRefreshToken();
+    platform.restore();
+  }
 });
