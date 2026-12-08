@@ -77,12 +77,6 @@ const Signup = () => {
         );
         if (channels.length) availability.reportConflicts(values, channels);
       },
-      onSuccess: () => {
-        router.replace({
-          pathname: '/auth/signup-otp',
-          params: { email: dto.email ?? '', phone: dto.phone ?? '' },
-        });
-      },
     });
   };
 
