@@ -1,15 +1,15 @@
 import CustomButton from '@/src/components/common/CustomButton';
 import AddCommentInputs from '@/src/components/ui/profile/reviews/AddCommentInputs';
-import { useNavigation } from 'expo-router/react-navigation';
+import { useRouter } from 'expo-router';
 import { SafeAreaView, ScrollView, StyleSheet } from 'react-native';
 
 export default function AddComment() {
-  const navigation = useNavigation();
+  const router = useRouter();
 
   const handleSubmit = async () => {
     try {
       // відправка коментаря на сервер
-      navigation.goBack();
+      router.back();
     } catch (error) {
       console.error(error);
     }

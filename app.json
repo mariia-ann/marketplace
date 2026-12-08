@@ -43,15 +43,7 @@
       "expo-font",
       "expo-web-browser",
       "expo-image",
-      "expo-status-bar",
-      [
-        "expo-build-properties",
-        {
-          "ios": {
-            "enableSceneSupport": true
-          }
-        }
-      ]
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true

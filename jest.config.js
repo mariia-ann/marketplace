@@ -7,5 +7,4 @@ module.exports = {
     transformIgnorePatterns: [
         'node_modules/(?!(jest-)?react-native|@react-native|expo-modules-core|expo(nent)?|@expo(nent)?|@react-navigation|@testing-library)',
     ],
-    setupFilesAfterEnv: ['@testing-library/jest-native/extend-expect'],
 };

@@ -2,6 +2,7 @@ import React, { useRef, useEffect, useState } from 'react';
 import {
   View,
   FlatList,
+  type FlatListInstance,
   Image,
   useWindowDimensions,
   StyleSheet,
@@ -36,7 +37,7 @@ export default function BannerCarousel(props: BannerCarouselProps) {
     imageStyle,
   } = props;
   const { width: windowWidth } = useWindowDimensions();
-  const flatListRef = useRef<FlatList>(null);
+  const flatListRef = useRef<FlatListInstance>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const viewportWidth = windowWidth - containerHorizontalPadding * 2;

@@ -1,7 +1,7 @@
 # Marketplace Mobile App
 
 A cross-platform (iOS / Android ) marketplace application built with **Expo**, **React Native**, and **Expo Router**.  
-The project uses **TypeScript**, **TanStack React Query**, **Zustand**, **Formik + Yup**, and modern Expo SDK 54 modules.
+The project uses **TypeScript**, **TanStack React Query**, **Zustand**, **Formik + Yup**, and Expo SDK 58.
 
 ## Mobile registration sessions
 
@@ -36,10 +36,10 @@ Run the focused unit tests with `npx jest RegistrationRules SecureTokens AuthSto
 ## 📦 Tech Stack
 
 ### Core
-- expo ~54  
-- react-native 0.81  
-- expo-router 6  
-- react 19  
+- Expo SDK 58
+- React Native 0.88
+- Expo Router 58
+- React 19.3
 
 ### State & Data
 - @tanstack/react-query  
@@ -99,9 +99,12 @@ You can run the app in different environments:
 
 | Platform | Command |
 |----------|----------|
+| iPhone with Expo Go | `npx expo start --go` |
 | iOS Simulator | `npm run ios` |
 | Android Emulator | `npm run android` |
 | Web | `npm run web` |
+
+For Expo Go on a physical iPhone, sign in with the same Expo account in the CLI and the app, connect both devices to the same Wi-Fi network, and scan the QR code in the terminal.
 
 ---
 

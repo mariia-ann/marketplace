@@ -7,6 +7,7 @@ import {
   Image,
   Modal,
   ScrollView,
+  type ScrollViewInstance,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -42,7 +43,7 @@ export default function DataField() {
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
 
-  const yearScrollRef = useRef<ScrollView>(null);
+  const yearScrollRef = useRef<ScrollViewInstance>(null);
 
   useEffect(() => {
     if (showYearDropdown && yearScrollRef.current) {

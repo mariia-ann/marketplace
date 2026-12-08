@@ -77,10 +77,10 @@ describe('useContactAvailability', () => {
   it('leaves submission enabled while a blur request is unanswered', async () => {
     const request = deferred<{ available: boolean }>();
     jest.mocked(checkContactAvailability).mockReturnValue(request.promise);
-    const { result } = renderHook(() => useContactAvailability());
+    const { result } = await renderHook(() => useContactAvailability());
     let pending!: Promise<void>;
 
-    act(() => {
+    await act(() => {
       pending = result.current.check('email', email);
     });
 
@@ -99,7 +99,7 @@ describe('useContactAvailability', () => {
     jest
       .mocked(checkContactAvailability)
       .mockRejectedValue(new Error('Network unavailable'));
-    const { result } = renderHook(() => useContactAvailability());
+    const { result } = await renderHook(() => useContactAvailability());
 
     await act(async () => {
       await result.current.check('email', email);
@@ -115,7 +115,7 @@ describe('useContactAvailability', () => {
     jest
       .mocked(checkContactAvailability)
       .mockResolvedValue({} as { available: boolean });
-    const { result } = renderHook(() => useContactAvailability());
+    const { result } = await renderHook(() => useContactAvailability());
 
     await act(async () => {
       await result.current.check('email', email);
@@ -129,7 +129,7 @@ describe('useContactAvailability', () => {
     jest
       .mocked(checkContactAvailability)
       .mockResolvedValue({ available: false });
-    const { result } = renderHook(() => useContactAvailability());
+    const { result } = await renderHook(() => useContactAvailability());
 
     await act(async () => {
       await result.current.check('email', email);
@@ -146,13 +146,13 @@ describe('useContactAvailability', () => {
   it('discards an old response when the user changes the field', async () => {
     const request = deferred<{ available: boolean }>();
     jest.mocked(checkContactAvailability).mockReturnValue(request.promise);
-    const { result } = renderHook(() => useContactAvailability());
+    const { result } = await renderHook(() => useContactAvailability());
     let pending!: Promise<void>;
-    act(() => {
+    await act(() => {
       pending = result.current.check('email', email);
     });
 
-    act(() => {
+    await act(() => {
       result.current.clear('email');
     });
     await act(async () => {
@@ -166,13 +166,13 @@ describe('useContactAvailability', () => {
   it('ignores a pending blur response after final submission reports a conflict', async () => {
     const request = deferred<{ available: boolean }>();
     jest.mocked(checkContactAvailability).mockReturnValue(request.promise);
-    const { result } = renderHook(() => useContactAvailability());
+    const { result } = await renderHook(() => useContactAvailability());
     let pending!: Promise<void>;
-    act(() => {
+    await act(() => {
       pending = result.current.check('email', email);
     });
 
-    act(() => {
+    await act(() => {
       result.current.reportConflicts(values, ['email']);
     });
     await act(async () => {
@@ -188,7 +188,7 @@ describe('useContactAvailability', () => {
     jest
       .mocked(checkContactAvailability)
       .mockResolvedValue({ available: true });
-    const { result } = renderHook(() => useContactAvailability());
+    const { result } = await renderHook(() => useContactAvailability());
 
     await act(async () => {
       await result.current.check('email', ' ADA@EXAMPLE.COM ');
@@ -206,7 +206,7 @@ describe('useContactAvailability', () => {
   });
 
   it('does not send requests for empty or malformed contacts', async () => {
-    const { result } = renderHook(() => useContactAvailability());
+    const { result } = await renderHook(() => useContactAvailability());
 
     await act(async () => {
       await result.current.check('phone', '');

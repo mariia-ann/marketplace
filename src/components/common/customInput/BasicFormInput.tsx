@@ -3,6 +3,7 @@
 import React, { useState, forwardRef } from 'react';
 import {
   TextInput,
+  type TextInputInstance,
   View,
   Text,
   StyleSheet,
@@ -22,7 +23,7 @@ interface BasicFormInputProps extends TextInputProps {
   };
 }
 // this component is a basic form input which accepts label, errorMessage and other TextInputProps
-const BasicFormInput = forwardRef<TextInput, BasicFormInputProps>(
+const BasicFormInput = forwardRef<TextInputInstance, BasicFormInputProps>(
   (
     {
       label,
