@@ -1,24 +1,23 @@
 import OffersAndNotificationsList from "@/src/components/ui/profile/notifications/notificationsList";
-import { fireEvent, render, waitFor } from "@testing-library/react-native";
+import { fireEvent, render } from "@testing-library/react-native";
 import React from "react";
+
+// The first native list render can exceed Jest's default timeout on Windows.
+jest.setTimeout(20000);
 
 describe("OffersAndNotificationsList", () => {
   it("renders offers tab by default", async () => {
-    const { getByText } = render(<OffersAndNotificationsList />);
+    const { getByText } = await render(<OffersAndNotificationsList />);
 
-    await waitFor(() => {
-      expect(getByText("MyBeauty")).toBeTruthy();
-      expect(getByText(/плаття/i)).toBeTruthy();
-    });
+    expect(getByText("MyBeauty")).toBeTruthy();
+    expect(getByText(/плаття/i)).toBeTruthy();
   });
 
   it("switches to notifications tab when tapped", async () => {
-    const { getByText } = render(<OffersAndNotificationsList />);
+    const { getByText } = await render(<OffersAndNotificationsList />);
 
-    fireEvent.press(getByText("Сповіщення"));
+    await fireEvent.press(getByText("Сповіщення"));
 
-    await waitFor(() => {
-      expect(getByText("До -50% на преміумаксесуари")).toBeTruthy();
-    });
+    expect(getByText("До -50% на преміумаксесуари")).toBeTruthy();
   });
 });

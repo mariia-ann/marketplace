@@ -1,4 +1,4 @@
-import { useNavigation } from 'expo-router/react-navigation';
+import { useRouter } from 'expo-router';
 import { CaretLeft } from 'phosphor-react-native';
 import {
   StyleSheet,
@@ -15,10 +15,10 @@ interface BackArrowProps {
 
 export default function BackArrow(props: BackArrowProps) {
   const { customStyles } = props;
-  const navigation = useNavigation();
+  const router = useRouter();
 
   return (
-    <Pressable onPress={() => navigation.goBack()}>
+    <Pressable onPress={() => router.back()}>
       {({ pressed }) => (
         <View
           style={[

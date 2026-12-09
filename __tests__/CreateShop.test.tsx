@@ -2,7 +2,6 @@ import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import CreateShop from '@/app/(seller)/create-shop';
-import { View, Text } from 'react-native';
 
 jest.mock('expo-router', () => ({
   router: {
@@ -11,12 +10,16 @@ jest.mock('expo-router', () => ({
 }));
 
 jest.mock('@/src/components/ui/welcome_page/WelcomeBackground', () => {
+  const { createElement } = jest.requireActual<typeof import('react')>('react');
+  const { View } = jest.requireActual<typeof import('react-native')>('react-native');
   return function MockWelcomeBackground() {
-    return React.createElement(View, { testID: 'welcome-background' });
+    return createElement(View, { testID: 'welcome-background' });
   };
 });
 
 jest.mock('@/src/components/common/buttons/PrimaryButton', () => {
+  const { createElement } = jest.requireActual<typeof import('react')>('react');
+  const { Text } = jest.requireActual<typeof import('react-native')>('react-native');
   return function MockPrimaryButton({
     title,
     onPress,
@@ -24,11 +27,13 @@ jest.mock('@/src/components/common/buttons/PrimaryButton', () => {
     title: string;
     onPress?: () => void;
   }) {
-    return React.createElement(Text, { onPress }, title);
+    return createElement(Text, { onPress }, title);
   };
 });
 
 jest.mock('@/src/components/common/buttons/SecondaryButton', () => {
+  const { createElement } = jest.requireActual<typeof import('react')>('react');
+  const { Text } = jest.requireActual<typeof import('react-native')>('react-native');
   return function MockSecondaryButton({
     title,
     onPress,
@@ -36,7 +41,7 @@ jest.mock('@/src/components/common/buttons/SecondaryButton', () => {
     title: string;
     onPress?: () => void;
   }) {
-    return React.createElement(Text, { onPress }, title);
+    return createElement(Text, { onPress }, title);
   };
 });
 
@@ -47,26 +52,26 @@ describe('CreateShop', () => {
     pushMock.mockClear();
   });
 
-  it('renders title and buttons', () => {
-    const { getByText } = render(<CreateShop />);
+  it('renders title and buttons', async () => {
+    const { getByText } = await render(<CreateShop />);
 
     expect(getByText('створіть свій магазин')).toBeTruthy();
     expect(getByText('Почати')).toBeTruthy();
     expect(getByText('Відмовитись')).toBeTruthy();
   });
 
-  it('navigates to step1 on start', () => {
-    const { getByText } = render(<CreateShop />);
+  it('navigates to step1 on start', async () => {
+    const { getByText } = await render(<CreateShop />);
 
-    fireEvent.press(getByText('Почати'));
+    await fireEvent.press(getByText('Почати'));
 
     expect(pushMock).toHaveBeenCalledWith('/(seller)/create-shop/step1');
   });
 
-  it('navigates to seller profile on cancel', () => {
-    const { getByText } = render(<CreateShop />);
+  it('navigates to seller profile on cancel', async () => {
+    const { getByText } = await render(<CreateShop />);
 
-    fireEvent.press(getByText('Відмовитись'));
+    await fireEvent.press(getByText('Відмовитись'));
 
     expect(pushMock).toHaveBeenCalledWith('/(seller)');
   });

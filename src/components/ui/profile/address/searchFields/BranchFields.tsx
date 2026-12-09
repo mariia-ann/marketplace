@@ -6,7 +6,7 @@ import ParcelNovaPost from "@/src/components/ui/profile/address/searchFields/par
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { XCircle } from 'phosphor-react-native';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, type TextInputInstance, TouchableOpacity, View } from 'react-native';
 
 type SourceType = 'add' | 'change';
 type CarrierType = 'nova' | 'ukr';
@@ -27,7 +27,7 @@ export default function BranchFields() {
 
     const [query, setQuery] = useState('');
     const [selectedId, setSelectedId] = useState<string | null>(null);
-    const inputRef = useRef<TextInput>(null);
+    const inputRef = useRef<TextInputInstance>(null);
 
     const items = useMemo(() => {
         // For now, parcel list isn't provided; reuse structure with empty fallback

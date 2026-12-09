@@ -4,7 +4,7 @@ import cityList from "@/src/components/ui/profile/address/searchFields/city";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { XCircle } from 'phosphor-react-native';
 import React, { useEffect, useRef, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, type TextInputInstance, TouchableOpacity, View } from 'react-native';
 
 
 export default function SellerMessages() {
@@ -24,7 +24,7 @@ export default function SellerMessages() {
     const [selectedId, setSelectedId] = useState<string | null>(null);
 
 
-    const inputRef = useRef<TextInput>(null);
+    const inputRef = useRef<TextInputInstance>(null);
 
     const filteredCity = query.length >= 3
         ? cityList.filter(item =>

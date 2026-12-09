@@ -58,7 +58,6 @@ export const NavigationHeader: React.FC<NavigationHeaderProps> = ({
   };
 
   const resolvedTitle = title ?? options?.title ?? route?.name ?? '';
-  console.log(route?.name + 'route name');
 
   const isBasketPage = route?.name === 'basket';
   const handleShareButton = () => {

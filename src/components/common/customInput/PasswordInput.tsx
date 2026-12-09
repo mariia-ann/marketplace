@@ -1,7 +1,7 @@
 // this is a input component for password fields which uses BasicFormInput and adds secure text entry functionality
 import BasicFormInput from "@/src/components/common/customInput/BasicFormInput";
 import React, { useState, forwardRef } from "react";
-import { TextInput, TextInputProps } from "react-native";
+import type { TextInputInstance, TextInputProps } from "react-native";
 import { Eye, EyeSlash } from "phosphor-react-native";
 import Colors from "@/constants/Colors";
 
@@ -13,7 +13,7 @@ interface PasswordInputProps extends TextInputProps {
   importantForAutofill?: TextInputProps["importantForAutofill"];
 }
 
-const PasswordInput = forwardRef<TextInput, PasswordInputProps>(
+const PasswordInput = forwardRef<TextInputInstance, PasswordInputProps>(
   (
     {
       label,
