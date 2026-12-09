@@ -94,8 +94,6 @@ export function useSignup() {
 
     onSuccess: async (signupRes, dto) => {
       const auth = useAuthStore.getState();
-      auth.applyAccessToken(signupRes.accessToken);
-      auth.setRegistrationState(signupRes.registrationState);
       await saveRefreshToken(signupRes.refreshToken);
       auth.setVerification(
         buildSignupVerificationContext({
@@ -107,8 +105,9 @@ export function useSignup() {
             signupRes.registrationState.contacts.phone === 'VERIFIED',
         }),
       );
-      // Never persist the signup DTO; it contains the plaintext password.
-      void dto;
+      auth.setRegistrationState(signupRes.registrationState);
+      // Publishing the access token lets RequireGuest open the verification screen.
+      auth.applyAccessToken(signupRes.accessToken);
     },
     onError: () => {
       const token = useAuthStore.getState().access_token;
