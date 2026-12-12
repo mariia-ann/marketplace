@@ -4,11 +4,11 @@ import Svg, { G, Path } from 'react-native-svg';
 function CheckCirleIcon({ color }: { color?: string }) {
   return (
     <Svg viewBox='0 0 24 24' fill='none'>
-      <G id='SVGRepo_bgCarrie r' stroke-width='0'></G>
+      <G id='SVGRepo_bgCarrie r' strokeWidth='0'></G>
       <G
         id='SVGRepo_tracerCarrier'
-        stroke-linecap='round'
-        stroke-linejoin='round'
+        strokeLinecap='round'
+        strokeLinejoin='round'
       ></G>
       <G id='SVGRepo_iconCarrier'>
         <Path
