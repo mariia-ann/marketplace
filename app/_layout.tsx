@@ -128,7 +128,6 @@ const styles = StyleSheet.create({
   appContent: {
     flex: 1,
     width: '100%',
-    maxWidth: 390,
     alignSelf: 'center',
   },
 });
